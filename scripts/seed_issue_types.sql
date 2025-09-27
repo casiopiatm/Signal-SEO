@@ -1,0 +1,22 @@
+INSERT INTO issue_types (code, category, name, description, severity, auto_fixable, fix_suggestion, is_active) VALUES
+('MISSING_TITLE', 'meta', 'Missing Title Tag', 'The page does not have a title tag, which is critical for SEO', 'critical', false, 'Add a descriptive <title> tag in the <head> section', true),
+('SHORT_TITLE', 'meta', 'Title Too Short', 'The title tag is less than 30 characters', 'high', false, 'Expand the title to 50-60 characters for optimal SEO', true),
+('LONG_TITLE', 'meta', 'Title Too Long', 'The title tag exceeds 60 characters and may be truncated in search results', 'medium', false, 'Shorten the title to 50-60 characters', true),
+('MISSING_META_DESC', 'meta', 'Missing Meta Description', 'The page does not have a meta description tag', 'high', false, 'Add a meta description tag with 150-160 characters', true),
+('SHORT_META_DESC', 'meta', 'Meta Description Too Short', 'The meta description is less than 120 characters', 'medium', false, 'Expand the meta description to 150-160 characters', true),
+('LONG_META_DESC', 'meta', 'Meta Description Too Long', 'The meta description exceeds 160 characters', 'low', false, 'Shorten the meta description to 150-160 characters', true),
+('MISSING_H1', 'content', 'Missing H1 Tag', 'The page does not have an H1 heading', 'critical', false, 'Add a single H1 tag that describes the main topic of the page', true),
+('MULTIPLE_H1', 'content', 'Multiple H1 Tags', 'The page has more than one H1 tag', 'high', false, 'Use only one H1 tag per page', true),
+('MISSING_ALT', 'content', 'Images Without Alt Text', 'One or more images are missing alt attributes', 'medium', false, 'Add descriptive alt text to all images', true),
+('BROKEN_LINK', 'technical', 'Broken Link', 'The page contains one or more broken links (404 errors)', 'high', false, 'Fix or remove broken links', true),
+('SLOW_LOAD', 'performance', 'Slow Page Load', 'The page takes more than 3 seconds to load', 'high', false, 'Optimize images, minify CSS/JS, enable caching', true),
+('NO_MOBILE_VIEWPORT', 'mobile', 'Missing Viewport Meta Tag', 'The page does not have a viewport meta tag for mobile optimization', 'high', false, 'Add <meta name="viewport" content="width=device-width, initial-scale=1"> to <head>', true),
+('NO_CANONICAL', 'technical', 'Missing Canonical URL', 'The page does not specify a canonical URL', 'medium', false, 'Add a canonical link tag to prevent duplicate content issues', true),
+('NO_SCHEMA', 'structured_data', 'Missing Schema Markup', 'The page does not have schema.org structured data', 'low', false, 'Add JSON-LD schema markup relevant to your content type', true),
+('THIN_CONTENT', 'content', 'Thin Content', 'The page has less than 300 words of content', 'medium', false, 'Add more valuable content to improve SEO', true),
+('DUPLICATE_TITLE', 'meta', 'Duplicate Title', 'This title appears on multiple pages', 'high', false, 'Make each page title unique', true),
+('DUPLICATE_META_DESC', 'meta', 'Duplicate Meta Description', 'This meta description appears on multiple pages', 'medium', false, 'Make each meta description unique', true),
+('NO_HTTPS', 'security', 'No HTTPS', 'The page is not served over HTTPS', 'critical', false, 'Install an SSL certificate and redirect HTTP to HTTPS', true),
+('TOO_MANY_LINKS', 'content', 'Too Many Links', 'The page has more than 100 links', 'low', false, 'Reduce the number of links to improve crawl efficiency', true),
+('MISSING_LANG', 'technical', 'Missing Language Attribute', 'The HTML tag does not specify a language', 'low', false, 'Add lang attribute to <html> tag (e.g., <html lang="en">)', true)
+ON CONFLICT (code) DO NOTHING;

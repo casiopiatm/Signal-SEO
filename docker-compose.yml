@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: signal
+      POSTGRES_PASSWORD: signal123
+      POSTGRES_DB: signal_seo
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://signal:signal123@db:5432/signal_seo
+      SECRET_KEY: your-secret-key-change-in-production
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
