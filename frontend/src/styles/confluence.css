@@ -1,0 +1,631 @@
+:root {
+  --confluence-primary: #0052CC;
+  --confluence-primary-dark: #0747A6;
+  --confluence-secondary: #6554C0;
+  --confluence-success: #00875A;
+  --confluence-warning: #FF991F;
+  --confluence-danger: #DE350B;
+  --confluence-info: #0065FF;
+
+  --confluence-bg: #FAFBFC;
+  --confluence-sidebar-bg: #091E42;
+  --confluence-sidebar-hover: #0B2B5A;
+  --confluence-card-bg: #FFFFFF;
+
+  --confluence-text-primary: #172B4D;
+  --confluence-text-secondary: #5E6C84;
+  --confluence-text-tertiary: #8993A4;
+  --confluence-text-inverse: #FFFFFF;
+
+  --confluence-border: #DFE1E6;
+  --confluence-border-hover: #C1C7D0;
+
+  --confluence-shadow-sm: 0 1px 1px rgba(9, 30, 66, 0.05);
+  --confluence-shadow-md: 0 2px 6px rgba(9, 30, 66, 0.1);
+  --confluence-shadow-lg: 0 8px 16px rgba(9, 30, 66, 0.15);
+
+  --confluence-radius-sm: 3px;
+  --confluence-radius-md: 6px;
+  --confluence-radius-lg: 8px;
+
+  --confluence-spacing-xs: 4px;
+  --confluence-spacing-sm: 8px;
+  --confluence-spacing-md: 16px;
+  --confluence-spacing-lg: 24px;
+  --confluence-spacing-xl: 32px;
+}
+
+/* Dark Theme Variables */
+[data-theme="dark"] {
+  --confluence-primary: #4A9EFF;
+  --confluence-primary-dark: #2684FF;
+  --confluence-secondary: #8B5CF6;
+  --confluence-success: #10B981;
+  --confluence-warning: #F59E0B;
+  --confluence-danger: #EF4444;
+  --confluence-info: #06B6D4;
+
+  --confluence-bg: #0D1117;
+  --confluence-sidebar-bg: #161B22;
+  --confluence-sidebar-hover: #21262D;
+  --confluence-card-bg: #21262D;
+
+  --confluence-text-primary: #F0F6FC;
+  --confluence-text-secondary: #8B949E;
+  --confluence-text-tertiary: #6E7681;
+  --confluence-text-inverse: #0D1117;
+
+  --confluence-border: #30363D;
+  --confluence-border-hover: #484F58;
+
+  --confluence-shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.3);
+  --confluence-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.4);
+  --confluence-shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.5);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--confluence-bg);
+  color: var(--confluence-text-primary);
+  line-height: 1.6;
+}
+
+.confluence-app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.confluence-sidebar {
+  width: 240px;
+  background-color: var(--confluence-sidebar-bg);
+  color: var(--confluence-text-inverse);
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 100;
+  box-shadow: var(--confluence-shadow-lg);
+}
+
+.confluence-sidebar-header {
+  padding: var(--confluence-spacing-lg);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.confluence-sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--confluence-spacing-sm);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--confluence-text-inverse);
+  text-decoration: none;
+}
+
+.confluence-sidebar-nav {
+  padding: var(--confluence-spacing-md);
+}
+
+.confluence-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--confluence-spacing-sm);
+  padding: var(--confluence-spacing-sm) var(--confluence-spacing-md);
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  border-radius: var(--confluence-radius-sm);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  margin-bottom: var(--confluence-spacing-xs);
+}
+
+.confluence-sidebar-item:hover {
+  background-color: var(--confluence-sidebar-hover);
+  color: var(--confluence-text-inverse);
+}
+
+.confluence-sidebar-item.active {
+  background-color: var(--confluence-primary);
+  color: var(--confluence-text-inverse);
+  font-weight: 500;
+}
+
+.confluence-main {
+  margin-left: 240px;
+  flex: 1;
+  padding: var(--confluence-spacing-xl);
+  min-height: 100vh;
+}
+
+.confluence-header {
+  margin-bottom: var(--confluence-spacing-xl);
+}
+
+.confluence-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--confluence-text-primary);
+  margin-bottom: var(--confluence-spacing-sm);
+}
+
+.confluence-subtitle {
+  font-size: 14px;
+  color: var(--confluence-text-secondary);
+}
+
+.confluence-card {
+  background: var(--confluence-card-bg);
+  border-radius: var(--confluence-radius-md);
+  padding: var(--confluence-spacing-lg);
+  box-shadow: var(--confluence-shadow-sm);
+  border: 1px solid var(--confluence-border);
+  transition: all 0.2s ease;
+}
+
+.confluence-card:hover {
+  box-shadow: var(--confluence-shadow-md);
+  border-color: var(--confluence-border-hover);
+}
+
+.confluence-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--confluence-spacing-md);
+  padding-bottom: var(--confluence-spacing-md);
+  border-bottom: 1px solid var(--confluence-border);
+}
+
+.confluence-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--confluence-text-primary);
+}
+
+.confluence-card-body {
+  color: var(--confluence-text-secondary);
+}
+
+.confluence-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--confluence-spacing-xs);
+  padding: 8px 16px;
+  border-radius: var(--confluence-radius-sm);
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.confluence-btn-primary {
+  background-color: var(--confluence-primary);
+  color: var(--confluence-text-inverse);
+}
+
+.confluence-btn-primary:hover {
+  background-color: var(--confluence-primary-dark);
+}
+
+.confluence-btn-secondary {
+  background-color: var(--confluence-card-bg);
+  color: var(--confluence-text-primary);
+  border: 1px solid var(--confluence-border);
+}
+
+.confluence-btn-secondary:hover {
+  background-color: var(--confluence-bg);
+  border-color: var(--confluence-border-hover);
+}
+
+.confluence-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.confluence-badge-critical {
+  background-color: #FFEBE6;
+  color: var(--confluence-danger);
+}
+
+.confluence-badge-high {
+  background-color: #FFF0B3;
+  color: #FF8B00;
+}
+
+.confluence-badge-medium {
+  background-color: #DEEBFF;
+  color: var(--confluence-primary);
+}
+
+.confluence-badge-low {
+  background-color: #E3FCEF;
+  color: var(--confluence-success);
+}
+
+.confluence-badge-running {
+  background-color: #DEEBFF;
+  color: var(--confluence-primary);
+}
+
+.confluence-badge-completed {
+  background-color: #E3FCEF;
+  color: var(--confluence-success);
+}
+
+.confluence-badge-failed {
+  background-color: #FFEBE6;
+  color: var(--confluence-danger);
+}
+
+.confluence-grid {
+  display: grid;
+  gap: var(--confluence-spacing-lg);
+}
+
+.confluence-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.confluence-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.confluence-grid-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 1200px) {
+  .confluence-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes countUp {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 0.8s ease-out;
+}
+
+.animate-count-up {
+  animation: countUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.animate-pulse {
+  animation: pulse 2s infinite;
+}
+
+/* Enhanced card styles */
+.confluence-card-gradient {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+}
+
+.confluence-card-gradient-green {
+  background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+  color: white;
+  border: none;
+}
+
+.confluence-card-gradient-orange {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+  border: none;
+}
+
+.confluence-card-gradient-blue {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  color: white;
+  border: none;
+}
+
+.confluence-card-interactive {
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.confluence-card-interactive::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  transition: left 0.6s;
+}
+
+.confluence-card-interactive:hover::before {
+  left: 100%;
+}
+
+.confluence-card-interactive:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(9, 30, 66, 0.2);
+}
+
+/* Progress bars */
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00c9ff 0%, #92fe9d 100%);
+  border-radius: 4px;
+  transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Activity indicators */
+.activity-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #00875A;
+  display: inline-block;
+  margin-right: 8px;
+  animation: pulse 2s infinite;
+}
+
+.activity-dot.warning {
+  background-color: #FF8B00;
+}
+
+.activity-dot.critical {
+  background-color: #DE350B;
+}
+
+/* Chart containers */
+.chart-container {
+  position: relative;
+  padding: 16px;
+  background: var(--confluence-card-bg);
+  border: 1px solid var(--confluence-border);
+  border-radius: 12px;
+  margin: 16px 0;
+  transition: all 0.3s ease;
+  box-shadow: var(--confluence-shadow-sm);
+}
+
+.chart-container:hover {
+  box-shadow: var(--confluence-shadow-md);
+  border-color: var(--confluence-border-hover);
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.chart-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #172B4D;
+}
+
+.chart-subtitle {
+  font-size: 12px;
+  color: #5E6C84;
+}
+
+/* Timeline styles */
+.timeline {
+  position: relative;
+  padding-left: 24px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, #0052CC, #6554C0);
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #0052CC;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+/* Floating action styles */
+.floating-action {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1000;
+}
+
+.floating-action:hover {
+  transform: scale(1.1);
+  box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4);
+}
+
+/* Notification styles */
+.notification {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  background: white;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 8px 32px rgba(9, 30, 66, 0.15);
+  border-left: 4px solid #00875A;
+  max-width: 400px;
+  z-index: 1001;
+  animation: slideInLeft 0.5s ease-out;
+}
+
+.notification.warning {
+  border-left-color: #FF8B00;
+}
+
+.notification.error {
+  border-left-color: #DE350B;
+}
+
+/* Glass morphism effect */
+.glass-card {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+}
+
+[data-theme="dark"] .glass-card {
+  background: rgba(33, 38, 45, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Loading skeleton */
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  border-radius: 4px;
+}
+
+[data-theme="dark"] .skeleton {
+  background: linear-gradient(90deg, #30363d 25%, #484f58 50%, #30363d 75%);
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .confluence-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .confluence-main {
+    margin-left: 0;
+  }
+
+  .confluence-grid-2,
+  .confluence-grid-3,
+  .confluence-grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .floating-action {
+    bottom: 16px;
+    right: 16px;
+  }
+
+  .notification {
+    top: 16px;
+    right: 16px;
+    left: 16px;
+    max-width: none;
+  }
+}
