@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api import auth, projects, crawls, issues
-from app.routers import google_auth, ai_recommendations, naver_trends, google_trends, strategy
+from app.routers import google_auth, ai_recommendations, naver_trends, google_trends, strategy, seo_insights
 from app.database import engine, Base
 
 app = FastAPI(
@@ -27,6 +27,7 @@ app.include_router(ai_recommendations.router)
 app.include_router(naver_trends.router)
 app.include_router(google_trends.router)
 app.include_router(strategy.router)
+app.include_router(seo_insights.router)
 
 @app.get("/")
 def read_root():

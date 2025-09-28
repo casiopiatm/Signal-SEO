@@ -6,6 +6,7 @@ import Projects from './pages/Projects';
 import ProjectDetail from './pages/ProjectDetail';
 import TrendAnalysis from './pages/TrendAnalysis';
 import Strategy from './pages/Strategy';
+import SEOInsights from './pages/SEOInsights';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import AuthCallback from './components/AuthCallback';
@@ -69,6 +70,16 @@ function App() {
             <PrivateRoute>
               <Layout>
                 <Strategy />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/seo-insights"
+          element={
+            <PrivateRoute>
+              <Layout>
+                <SEOInsights />
               </Layout>
             </PrivateRoute>
           }

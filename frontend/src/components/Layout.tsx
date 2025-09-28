@@ -7,7 +7,8 @@ import {
   Target,
   Settings,
   LogOut,
-  Activity
+  Activity,
+  Award
 } from 'lucide-react';
 
 interface LayoutProps {
@@ -64,6 +65,23 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           >
             <Target size={20} />
             <span>Strategy</span>
+          </Link>
+
+          <Link
+            to="/seo-insights"
+            className={`confluence-sidebar-item ${isActive('/seo-insights') || location.pathname.startsWith('/seo-insights') ? 'active' : ''}`}
+          >
+            <Award size={20} />
+            <span>SEO Insights</span>
+            <span style={{
+              marginLeft: 'auto',
+              fontSize: '12px',
+              padding: '2px 6px',
+              backgroundColor: '#FFAB00',
+              color: 'white',
+              borderRadius: '8px',
+              fontWeight: '600'
+            }}>💎</span>
           </Link>
 
           <Link

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Target, TrendingUp, AlertCircle, CheckCircle, Lightbulb } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Target, TrendingUp, AlertCircle, CheckCircle, Lightbulb, Zap, DollarSign, Clock, TrendingDown } from 'lucide-react';
 
 interface Project {
   id: number;
@@ -44,16 +44,97 @@ interface TrendMatcherData {
   keywords_analyzed: string[];
 }
 
+interface TodoItem {
+  id: string;
+  title: string;
+  type: string;
+  priority: string;
+  keyword: string;
+  reason: string;
+  estimated_traffic_gain: number;
+  estimated_conversions: number;
+  estimated_revenue: number;
+  effort_hours: number;
+  confidence: number;
+  roi: number;
+  roi_score: number;
+  priority_score: number;
+  steps: string[];
+  meta_title?: string;
+  meta_description?: string;
+  suggested_h1?: string;
+  suggested_publish_date?: string;
+  target_url?: string;
+}
+
+interface TodoSummary {
+  total_todos: number;
+  priority_breakdown: {
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+  };
+  total_estimated_revenue: number;
+  total_estimated_traffic: number;
+  total_effort_hours: number;
+  average_roi: number;
+  estimated_timeline_days: number;
+}
+
+interface AITodosData {
+  project: Project;
+  todos: TodoItem[];
+  summary: TodoSummary;
+  trend_context: any;
+  generated_at: string;
+}
+
 const Strategy: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [trendMatcherData, setTrendMatcherData] = useState<TrendMatcherData | null>(null);
+  const [aiTodosData, setAiTodosData] = useState<AITodosData | null>(null);
   const [keywords, setKeywords] = useState('');
   const [loading, setLoading] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [selectedTodo, setSelectedTodo] = useState<TodoItem | null>(null);
+  const [activeTab, setActiveTab] = useState<'trend' | 'aitodo'>('trend');
+
+  const loadLatestAITodos = useCallback(async () => {
+    if (!selectedProject) return;
+
+    try {
+      const token = localStorage.getItem('access_token');
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/strategy/ai-todos/${selectedProject.id}/latest`,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.has_data) {
+          setAiTodosData(data);
+        }
+      }
+    } catch (error) {
+      console.error('최근 AI TODO 로드 실패:', error);
+    }
+  }, [selectedProject]);
 
   useEffect(() => {
     loadProjects();
   }, []);
+
+  useEffect(() => {
+    if (selectedProject) {
+      loadLatestAITodos();
+    }
+  }, [selectedProject, loadLatestAITodos]);
 
   const loadProjects = async () => {
     try {
@@ -107,18 +188,77 @@ const Strategy: React.FC = () => {
     }
   };
 
+  const generateAITodos = async () => {
+    if (!selectedProject) return;
+
+    setAiLoading(true);
+    try {
+      const token = localStorage.getItem('access_token');
+      const queryParams = keywords ? `?keywords=${encodeURIComponent(keywords)}&period_months=3` : '?period_months=3';
+
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/strategy/ai-todos/${selectedProject.id}${queryParams}`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        setAiTodosData(data);
+        setActiveTab('aitodo');
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'AI TODO 생성 실패');
+      }
+    } catch (error: any) {
+      console.error('AI TODO 생성 실패:', error);
+      alert(error.message || 'AI TODO 생성에 실패했습니다.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch(priority) {
+      case 'critical': return '#DE350B';
+      case 'high': return '#FF5630';
+      case 'medium': return '#FFAB00';
+      case 'low': return '#00875A';
+      default: return '#8993A4';
+    }
+  };
+
+  const getPriorityBgColor = (priority: string) => {
+    switch(priority) {
+      case 'critical': return '#FFEBE6';
+      case 'high': return '#FFF0E8';
+      case 'medium': return '#FFFAE6';
+      case 'low': return '#E3FCEF';
+      default: return '#F4F5F7';
+    }
+  };
+
+  const formatCurrency = (amount: number) => {
+    return `₩${amount.toLocaleString()}`;
+  };
+
   return (
     <div>
       <div className="confluence-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <h1 className="confluence-title">SEO Strategy</h1>
-          <p className="confluence-subtitle">트렌드 기반 SEO 전략 수립</p>
+          <p className="confluence-subtitle">AI 기반 실행 가능한 SEO 전략</p>
         </div>
       </div>
 
       <div className="confluence-card" style={{ marginBottom: '24px' }}>
-        <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-end' }}>
-          <div style={{ flex: 1 }}>
+        <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+          <div style={{ flex: 1, minWidth: '250px' }}>
             <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '8px', color: '#172B4D' }}>프로젝트 선택</label>
             <select
               value={selectedProject?.id || ''}
@@ -144,7 +284,7 @@ const Strategy: React.FC = () => {
             </select>
           </div>
 
-          <div style={{ flex: 1 }}>
+          <div style={{ flex: 1, minWidth: '250px' }}>
             <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '8px', color: '#172B4D' }}>분석 키워드 (선택)</label>
             <input
               type="text"
@@ -165,14 +305,77 @@ const Strategy: React.FC = () => {
             className="confluence-btn confluence-btn-primary"
             onClick={analyzeTrendMatcher}
             disabled={!selectedProject || loading}
+            style={{ minWidth: '150px' }}
           >
             <Target size={18} />
-            {loading ? '분석 중...' : 'TrendMatcher 분석'}
+            {loading ? '분석 중...' : 'Trend 분석'}
+          </button>
+
+          <button
+            className="confluence-btn"
+            onClick={generateAITodos}
+            disabled={!selectedProject || aiLoading}
+            style={{
+              minWidth: '200px',
+              backgroundColor: '#00875A',
+              color: 'white',
+              border: 'none'
+            }}
+          >
+            <Zap size={18} />
+            {aiLoading ? 'AI 생성 중...' : '🤖 AI TODO 생성'}
           </button>
         </div>
       </div>
 
-      {trendMatcherData && (
+      <div style={{ marginBottom: '24px', display: 'flex', gap: '12px', borderBottom: '2px solid #DFE1E6' }}>
+        <button
+          onClick={() => setActiveTab('trend')}
+          style={{
+            padding: '12px 24px',
+            border: 'none',
+            backgroundColor: 'transparent',
+            borderBottom: activeTab === 'trend' ? '3px solid #0052CC' : '3px solid transparent',
+            color: activeTab === 'trend' ? '#0052CC' : '#5E6C84',
+            fontWeight: activeTab === 'trend' ? '600' : '400',
+            cursor: 'pointer',
+            fontSize: '14px'
+          }}
+        >
+          <TrendingUp size={16} style={{ marginRight: '8px', verticalAlign: 'middle' }} />
+          Trend Matcher
+        </button>
+        <button
+          onClick={() => setActiveTab('aitodo')}
+          style={{
+            padding: '12px 24px',
+            border: 'none',
+            backgroundColor: 'transparent',
+            borderBottom: activeTab === 'aitodo' ? '3px solid #00875A' : '3px solid transparent',
+            color: activeTab === 'aitodo' ? '#00875A' : '#5E6C84',
+            fontWeight: activeTab === 'aitodo' ? '600' : '400',
+            cursor: 'pointer',
+            fontSize: '14px'
+          }}
+        >
+          <Zap size={16} style={{ marginRight: '8px', verticalAlign: 'middle' }} />
+          AI TODO List
+          {aiTodosData && (
+            <span style={{
+              marginLeft: '8px',
+              padding: '2px 8px',
+              backgroundColor: '#00875A',
+              color: 'white',
+              borderRadius: '12px',
+              fontSize: '12px'
+            }}>
+              {aiTodosData.todos.length}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {activeTab === 'trend' && trendMatcherData && (
         <>
           <div className="confluence-card" style={{ marginBottom: '24px' }}>
             <div className="confluence-card-header">
@@ -294,15 +497,245 @@ const Strategy: React.FC = () => {
         </>
       )}
 
-      {!trendMatcherData && !loading && (
+      {activeTab === 'aitodo' && aiTodosData && (
+        <>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+            <div className="confluence-card" style={{ padding: '20px', backgroundColor: '#E3FCEF' }}>
+              <div style={{ fontSize: '12px', color: '#00875A', fontWeight: '600', marginBottom: '8px' }}>총 예상 매출</div>
+              <div style={{ fontSize: '24px', fontWeight: '700', color: '#172B4D' }}>
+                {formatCurrency(aiTodosData.summary.total_estimated_revenue)}
+              </div>
+            </div>
+            <div className="confluence-card" style={{ padding: '20px', backgroundColor: '#DEEBFF' }}>
+              <div style={{ fontSize: '12px', color: '#0052CC', fontWeight: '600', marginBottom: '8px' }}>예상 트래픽 증가</div>
+              <div style={{ fontSize: '24px', fontWeight: '700', color: '#172B4D' }}>
+                +{aiTodosData.summary.total_estimated_traffic.toLocaleString()}
+              </div>
+            </div>
+            <div className="confluence-card" style={{ padding: '20px', backgroundColor: '#FFF0E8' }}>
+              <div style={{ fontSize: '12px', color: '#FF5630', fontWeight: '600', marginBottom: '8px' }}>평균 ROI</div>
+              <div style={{ fontSize: '24px', fontWeight: '700', color: '#172B4D' }}>
+                {aiTodosData.summary.average_roi.toFixed(1)}x
+              </div>
+            </div>
+            <div className="confluence-card" style={{ padding: '20px', backgroundColor: '#F4F5F7' }}>
+              <div style={{ fontSize: '12px', color: '#5E6C84', fontWeight: '600', marginBottom: '8px' }}>예상 소요 시간</div>
+              <div style={{ fontSize: '24px', fontWeight: '700', color: '#172B4D' }}>
+                {aiTodosData.summary.estimated_timeline_days}일
+              </div>
+            </div>
+          </div>
+
+          <div className="confluence-card" style={{ marginBottom: '24px', padding: '20px', backgroundColor: '#FFFAE6', border: '2px solid #FFC400' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+              <Zap size={24} style={{ color: '#FF8B00' }} />
+              <div>
+                <div style={{ fontWeight: '600', fontSize: '16px', color: '#172B4D' }}>우선순위 요약</div>
+                <div style={{ fontSize: '14px', color: '#5E6C84' }}>
+                  긴급 {aiTodosData.summary.priority_breakdown.critical}개 |
+                  높음 {aiTodosData.summary.priority_breakdown.high}개 |
+                  보통 {aiTodosData.summary.priority_breakdown.medium}개 |
+                  낮음 {aiTodosData.summary.priority_breakdown.low}개
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gap: '16px' }}>
+            {aiTodosData.todos.map((todo, idx) => (
+              <div
+                key={todo.id}
+                className="confluence-card"
+                style={{
+                  padding: '24px',
+                  border: `2px solid ${getPriorityColor(todo.priority)}`,
+                  backgroundColor: getPriorityBgColor(todo.priority),
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+                onClick={() => setSelectedTodo(selectedTodo?.id === todo.id ? null : todo)}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                      <span style={{
+                        padding: '4px 12px',
+                        backgroundColor: getPriorityColor(todo.priority),
+                        color: 'white',
+                        borderRadius: '4px',
+                        fontSize: '12px',
+                        fontWeight: '600',
+                        textTransform: 'uppercase'
+                      }}>
+                        {todo.priority}
+                      </span>
+                      <span className="confluence-badge">{todo.type}</span>
+                      <span style={{ fontSize: '14px', color: '#5E6C84' }}>#{idx + 1}</span>
+                    </div>
+                    <h3 style={{ fontSize: '18px', fontWeight: '600', color: '#172B4D', marginBottom: '8px' }}>
+                      {todo.title}
+                    </h3>
+                    <div style={{ fontSize: '14px', color: '#5E6C84', marginBottom: '12px' }}>
+                      <span className="confluence-badge" style={{ marginRight: '8px' }}>{todo.keyword}</span>
+                      {todo.reason}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right', minWidth: '120px' }}>
+                    <div style={{ fontSize: '12px', color: '#5E6C84' }}>ROI</div>
+                    <div style={{ fontSize: '24px', fontWeight: '700', color: '#00875A' }}>{todo.roi.toFixed(0)}x</div>
+                    <div style={{ fontSize: '11px', color: '#8993A4', marginTop: '4px' }}>
+                      신뢰도: {(todo.confidence * 100).toFixed(0)}%
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+                  <div style={{ padding: '12px', backgroundColor: 'white', borderRadius: '6px' }}>
+                    <div style={{ fontSize: '11px', color: '#5E6C84', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <TrendingUp size={14} />
+                      예상 트래픽
+                    </div>
+                    <div style={{ fontSize: '16px', fontWeight: '600', color: '#172B4D' }}>
+                      +{todo.estimated_traffic_gain.toLocaleString()}
+                    </div>
+                  </div>
+                  <div style={{ padding: '12px', backgroundColor: 'white', borderRadius: '6px' }}>
+                    <div style={{ fontSize: '11px', color: '#5E6C84', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <CheckCircle size={14} />
+                      예상 전환
+                    </div>
+                    <div style={{ fontSize: '16px', fontWeight: '600', color: '#172B4D' }}>
+                      {todo.estimated_conversions.toFixed(1)}건
+                    </div>
+                  </div>
+                  <div style={{ padding: '12px', backgroundColor: 'white', borderRadius: '6px' }}>
+                    <div style={{ fontSize: '11px', color: '#5E6C84', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <DollarSign size={14} />
+                      예상 매출
+                    </div>
+                    <div style={{ fontSize: '16px', fontWeight: '600', color: '#00875A' }}>
+                      {formatCurrency(todo.estimated_revenue)}
+                    </div>
+                  </div>
+                  <div style={{ padding: '12px', backgroundColor: 'white', borderRadius: '6px' }}>
+                    <div style={{ fontSize: '11px', color: '#5E6C84', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <Clock size={14} />
+                      작업 시간
+                    </div>
+                    <div style={{ fontSize: '16px', fontWeight: '600', color: '#172B4D' }}>
+                      {todo.effort_hours}시간
+                    </div>
+                  </div>
+                </div>
+
+                {selectedTodo?.id === todo.id && (
+                  <div style={{
+                    marginTop: '20px',
+                    padding: '20px',
+                    backgroundColor: 'white',
+                    borderRadius: '8px',
+                    border: '1px solid #DFE1E6'
+                  }}>
+                    <div style={{ marginBottom: '16px' }}>
+                      <h4 style={{ fontSize: '14px', fontWeight: '600', color: '#172B4D', marginBottom: '8px' }}>
+                        <Lightbulb size={16} style={{ marginRight: '6px', verticalAlign: 'middle', color: '#FFAB00' }} />
+                        실행 단계
+                      </h4>
+                      <ol style={{ marginLeft: '20px', color: '#5E6C84', fontSize: '14px' }}>
+                        {todo.steps.map((step, stepIdx) => (
+                          <li key={stepIdx} style={{ marginBottom: '8px' }}>{step}</li>
+                        ))}
+                      </ol>
+                    </div>
+
+                    {todo.meta_title && (
+                      <div style={{ marginBottom: '12px' }}>
+                        <div style={{ fontSize: '12px', fontWeight: '600', color: '#5E6C84', marginBottom: '4px' }}>
+                          최적화된 메타 타이틀
+                        </div>
+                        <div style={{ padding: '8px 12px', backgroundColor: '#F4F5F7', borderRadius: '4px', fontSize: '14px', color: '#172B4D' }}>
+                          {todo.meta_title}
+                        </div>
+                      </div>
+                    )}
+
+                    {todo.meta_description && (
+                      <div style={{ marginBottom: '12px' }}>
+                        <div style={{ fontSize: '12px', fontWeight: '600', color: '#5E6C84', marginBottom: '4px' }}>
+                          최적화된 메타 설명
+                        </div>
+                        <div style={{ padding: '8px 12px', backgroundColor: '#F4F5F7', borderRadius: '4px', fontSize: '14px', color: '#172B4D' }}>
+                          {todo.meta_description}
+                        </div>
+                      </div>
+                    )}
+
+                    {todo.suggested_h1 && (
+                      <div style={{ marginBottom: '12px' }}>
+                        <div style={{ fontSize: '12px', fontWeight: '600', color: '#5E6C84', marginBottom: '4px' }}>
+                          추천 H1 태그
+                        </div>
+                        <div style={{ padding: '8px 12px', backgroundColor: '#F4F5F7', borderRadius: '4px', fontSize: '14px', color: '#172B4D', fontWeight: '600' }}>
+                          {todo.suggested_h1}
+                        </div>
+                      </div>
+                    )}
+
+                    <div style={{ display: 'flex', gap: '8px', fontSize: '13px', color: '#5E6C84', marginTop: '16px' }}>
+                      {todo.suggested_publish_date && (
+                        <span>📅 권장 발행일: {todo.suggested_publish_date}</span>
+                      )}
+                      {todo.target_url && (
+                        <span>🔗 URL: {todo.target_url}</span>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {activeTab === 'trend' && !trendMatcherData && !loading && (
         <div className="confluence-card" style={{ textAlign: 'center', padding: '64px 32px' }}>
           <Target size={64} style={{ color: '#C1C7D0', margin: '0 auto 24px' }} />
           <h2 style={{ fontSize: '20px', fontWeight: '600', marginBottom: '8px', color: '#172B4D' }}>
             TrendMatcher 분석 시작
           </h2>
           <p style={{ color: '#8993A4' }}>
-            프로젝트를 선택하고 분석 버튼을 클릭하세요
+            프로젝트를 선택하고 Trend 분석 버튼을 클릭하세요
           </p>
+        </div>
+      )}
+
+      {activeTab === 'aitodo' && !aiTodosData && !aiLoading && (
+        <div className="confluence-card" style={{ textAlign: 'center', padding: '64px 32px' }}>
+          <Zap size={64} style={{ color: '#00875A', margin: '0 auto 24px' }} />
+          <h2 style={{ fontSize: '20px', fontWeight: '600', marginBottom: '8px', color: '#172B4D' }}>
+            AI TODO 생성 시작
+          </h2>
+          <p style={{ color: '#8993A4', marginBottom: '24px' }}>
+            프로젝트를 선택하고 AI TODO 생성 버튼을 클릭하세요
+          </p>
+          <div style={{
+            padding: '20px',
+            backgroundColor: '#E3FCEF',
+            borderRadius: '8px',
+            maxWidth: '500px',
+            margin: '0 auto',
+            textAlign: 'left'
+          }}>
+            <div style={{ fontWeight: '600', marginBottom: '12px', color: '#00875A' }}>AI TODO는 다음을 제공합니다:</div>
+            <ul style={{ color: '#5E6C84', fontSize: '14px', lineHeight: '1.8' }}>
+              <li>✅ 우선순위화된 실행 가능한 작업 목록</li>
+              <li>💰 ROI 및 예상 매출 계산</li>
+              <li>📈 트래픽 및 전환 예측</li>
+              <li>⏱️ 작업 시간 추정</li>
+              <li>📝 최적화된 메타 태그 제안</li>
+              <li>🎯 구체적인 실행 단계</li>
+            </ul>
+          </div>
         </div>
       )}
     </div>

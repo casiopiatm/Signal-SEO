@@ -21,3 +21,4 @@ class Project(Base):
 
     user = relationship("User", back_populates="projects")
     crawls = relationship("Crawl", back_populates="project", cascade="all, delete-orphan")
+    ai_todo_analyses = relationship("AITodoAnalysis", back_populates="project", cascade="all, delete-orphan")
